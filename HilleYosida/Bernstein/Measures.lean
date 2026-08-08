@@ -315,10 +315,12 @@ private lemma cm_density_ibp_identity (f : ℝ → ℝ) (hcm : IsCompletelyMonot
     have hda := (hcm.1.differentiableOn_iteratedDerivWithin
       (nat_lt_coe_top (m + 1))
       (uniqueDiffOn_Ici 0)).hasDerivAt hmem
-    change HasDerivAt g (g' t) t; convert hda using 1; change g' t = deriv g t
-    simp only [g, g']
-    rw [show m + 2 = (m + 1) + 1 from by omega, iteratedDerivWithin_succ,
-      derivWithin_of_mem_nhds hmem]
+    have hgd : g' t = deriv g t := by
+      simp only [g, g']
+      rw [show m + 2 = (m + 1) + 1 from by omega, iteratedDerivWithin_succ,
+        derivWithin_of_mem_nhds hmem]
+    rw [hgd]
+    exact hda
   have huIcc : Set.uIcc (0 : ℝ) T = Set.Icc 0 T := Set.uIcc_of_le (le_of_lt hT)
   have hF_cont : ContinuousOn F (Set.Icc 0 T) :=
     ((continuous_pow _).continuousOn).mul

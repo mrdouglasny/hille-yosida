@@ -219,7 +219,7 @@ private lemma temporalSlice_laplace_eq {d : ℕ}
         ∀ n, ∀ᵐ p ∂ν, ‖Real.exp (-(seq n * p))‖ ≤ 1 := by
       intro ν hνs n
       have hae : ∀ᵐ p ∂ν, 0 ≤ p := by
-        rw [ae_iff]; simpa [not_le] using hνs
+        rw [ae_iff]; simp only [not_le]; exact hνs
       filter_upwards [hae] with p hp
       rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _),
           Real.exp_le_one_iff]

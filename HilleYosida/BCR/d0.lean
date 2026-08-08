@@ -1011,7 +1011,8 @@ private lemma continuous_iciConstExtend (f : ℝ → ℝ) (hcont : ContinuousOn 
     rw [show ({x : ℝ | ¬ x < 0} : Set ℝ) = Set.Ici 0 by ext x; simp [not_lt]]
     rw [closure_Ici]
     simpa
-  simpa [iciConstExtend] using
+  show Continuous fun t : ℝ => if t < 0 then f 0 else f t
+  simpa using
     (ContinuousOn.if (s := Set.univ) (p := fun x : ℝ => x < 0)
       hfront continuousOn_const hright)
 
@@ -1054,7 +1055,8 @@ private lemma mollifyGlobal_smooth (f : ℝ → ℝ) (hcont : ContinuousOn f (Ic
     (ε : ℝ) (m : Mollifier ε) :
     ContDiff ℝ (↑(⊤ : ℕ∞)) (mollifyGlobal f ε m) := by
   have hkernel : ContDiff ℝ (↑(⊤ : ℕ∞)) (mollifyKernel m) := by
-    simpa [mollifyKernel, Function.comp] using m.smooth.comp contDiff_neg
+    show ContDiff ℝ (↑(⊤ : ℕ∞)) fun s : ℝ => m.func (-s)
+    simpa [Function.comp_def] using m.smooth.comp contDiff_neg
   simpa [mollifyGlobal, mollifyKernel] using
     (hasCompactSupport_mollifyKernel m).contDiff_convolution_right (n := ⊤)
       (ContinuousLinearMap.mul ℝ ℝ) (continuous_iciConstExtend f hcont).locallyIntegrable hkernel

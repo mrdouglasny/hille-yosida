@@ -12,12 +12,12 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "BochnerMinlos"
 git = "https://github.com/mrdouglasny/bochner.git"
-rev = "34222bb"
+rev = "a5f46ec87477c666349408f6d77d43e3c0517355"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.30.0"
+rev = "v4.33.0-rc1"
 
 [[lean_lib]]
 name = "HilleYosida"
