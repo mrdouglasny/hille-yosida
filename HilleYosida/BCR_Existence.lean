@@ -168,7 +168,7 @@ lemma spatial_bochner_measures {d : ℕ} (F : ℝ → (Fin d → ℝ) → ℂ)
     have h0_re_ne : (F t 0).re ≠ 0 := ne_of_gt h0_re_pos
     -- Define normalized PD function on EuclideanSpace
     let toE : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d) := WithLp.toLp 2
-    let fromE : EuclideanSpace ℝ (Fin d) → (Fin d → ℝ) := WithLp.equiv 2 _
+    let fromE : EuclideanSpace ℝ (Fin d) → (Fin d → ℝ) := WithLp.ofLp
     let φ : EuclideanSpace ℝ (Fin d) → ℂ := fun a => F t (fromE a) / F t 0
     -- φ is continuous
     have hφ_cont : Continuous φ := by
@@ -306,7 +306,7 @@ lemma spatial_bochner_measures {d : ℕ} (F : ℝ → (Fin d → ℝ) → ℂ)
             ∫ q : Fin d → ℝ, exp (I * ↑(∑ i : Fin d, q i * a i)) ∂μ_base := by
             congr 1
             symm
-            simpa [μ_base, fromE] using
+            simpa [μ_base, fromE, MeasurableEquiv.coe_toLp_symm] using
               (integral_map_equiv
                 ((MeasurableEquiv.toLp 2 (Fin d → ℝ)).symm)
                 (μ := (↑μ_prob : Measure (EuclideanSpace ℝ (Fin d))))
@@ -396,10 +396,10 @@ private lemma trig_poly_integral_pd {d : ℕ} (F : ℝ → (Fin d → ℝ) → �
         star (dd k) * dd l *
           exp (I * ↑(∑ r : Fin d, q r * (as l - as k) r)) ∂(ν t) := by
       symm
-      rw [integral_finset_sum _ (fun k _ =>
-        integrable_finset_sum _ (fun l _ => hint k l))]
+      rw [integral_finsetSum _ (fun k _ =>
+        integrable_finsetSum _ (fun l _ => hint k l))]
       apply Finset.sum_congr rfl; intro k _
-      rw [integral_finset_sum _ (fun l _ => hint k l)]
+      rw [integral_finsetSum _ (fun l _ => hint k l)]
       apply Finset.sum_congr rfl; intro l _
       exact integral_const_mul _ _
     rw [pull_sums]
@@ -524,7 +524,7 @@ private lemma fourier_integral_continuous {d : ℕ} (μ : Measure (Fin d → ℝ
     apply Continuous.cexp
     apply Continuous.mul continuous_const
     apply continuous_ofReal.comp
-    exact continuous_finset_sum _ fun i _ => continuous_const.mul (continuous_apply i)
+    exact continuous_finsetSum _ fun i _ => continuous_const.mul (continuous_apply i)
 
 private lemma positive_definite_to_finite_measure {d : ℕ} (φ : (Fin d → ℝ) → ℂ)
     (hcont : Continuous φ) (hpd : IsPositiveDefinite φ) :
@@ -551,7 +551,7 @@ private lemma positive_definite_to_finite_measure {d : ℕ} (φ : (Fin d → ℝ
       · exact hpd.eval_zero_real
     have h0_ne : φ 0 ≠ 0 := h0
     let toE : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d) := WithLp.toLp 2
-    let fromE : EuclideanSpace ℝ (Fin d) → (Fin d → ℝ) := WithLp.equiv 2 _
+    let fromE : EuclideanSpace ℝ (Fin d) → (Fin d → ℝ) := WithLp.ofLp
     let ψ : EuclideanSpace ℝ (Fin d) → ℂ := fun a => φ (fromE a) / φ 0
     have hψ_cont : Continuous ψ := by
       exact (hcont.comp (PiLp.continuousLinearEquiv 2 ℝ
@@ -636,7 +636,7 @@ private lemma positive_definite_to_finite_measure {d : ℕ} (φ : (Fin d → ℝ
             ∫ q : Fin d → ℝ, exp (I * ↑(∑ i : Fin d, q i * a i)) ∂μ_base := by
             congr 1
             symm
-            simpa [μ_base, fromE] using
+            simpa [μ_base, fromE, MeasurableEquiv.coe_toLp_symm] using
               (integral_map_equiv
                 ((MeasurableEquiv.toLp 2 (Fin d → ℝ)).symm)
                 (μ := (↑μ_prob : Measure (EuclideanSpace ℝ (Fin d))))
@@ -769,13 +769,13 @@ private lemma weighted_measure_fourier {d n : ℕ} (F : ℝ → (Fin d → ℝ) 
       ENNReal.ofReal_ne_top
   have h_row_int : ∀ r : Fin n, Integrable f (μrow r) := by
     intro r
-    simpa [μrow] using (MeasureTheory.integrable_finset_sum_measure
+    simpa [μrow] using (MeasureTheory.integrable_finsetSum_measure
       (f := f)
       (μ := fun s : Fin n => ENNReal.ofReal (w r s) • ν (ts r + ts s))
       (s := Finset.univ)).2 (fun s hs => h_term_int r s)
   change ∫ q, f q ∂(∑ r : Fin n, μrow r) =
       ∑ r : Fin n, ∑ s : Fin n, ((w r s : ℝ) : ℂ) * F (ts r + ts s) a
-  rw [integral_finset_sum_measure
+  rw [integral_finsetSum_measure
     (f := f)
     (μ := μrow)
     (s := Finset.univ)
@@ -784,7 +784,7 @@ private lemma weighted_measure_fourier {d n : ℕ} (F : ℝ → (Fin d → ℝ) 
   intro r hr
   change ∫ q, f q ∂(∑ s : Fin n, ENNReal.ofReal (w r s) • ν (ts r + ts s)) =
       ∑ s : Fin n, ((w r s : ℝ) : ℂ) * F (ts r + ts s) a
-  rw [integral_finset_sum_measure
+  rw [integral_finsetSum_measure
     (f := f)
     (μ := fun s : Fin n => ENNReal.ofReal (w r s) • ν (ts r + ts s))
     (s := Finset.univ)
@@ -850,15 +850,15 @@ private lemma spatial_measures_pd_real {d n : ℕ} (F : ℝ → (Fin d → ℝ) 
     ∑ r : Fin n, ∑ s : Fin n, ((x r * x s : ℝ) : ℂ) * F (ts r + ts s) a
   have hG_cont : Continuous G := by
     unfold G
-    apply continuous_finset_sum _ fun r _ =>
-      continuous_finset_sum _ fun s _ => by
+    apply continuous_finsetSum _ fun r _ =>
+      continuous_finsetSum _ fun s _ => by
         haveI : IsFiniteMeasure (ν (ts r + ts s)) := hν _ (add_nonneg (hts r) (hts s))
         have hfun : (fun a : Fin d → ℝ => F (ts r + ts s) a) =
             fun a : Fin d → ℝ =>
               ∫ q, exp (I * ↑(∑ i : Fin d, q i * a i)) ∂(ν (ts r + ts s)) := by
           funext a
           exact hνF _ (add_nonneg (hts r) (hts s)) a
-        simpa [hfun] using
+        simpa [hfun, Pi.mul_def] using
           (continuous_const.mul (fourier_integral_continuous (μ := ν (ts r + ts s))))
   have hG_pd : IsPositiveDefinite G := weighted_sum_positive_definite F hpd x ts hts
   obtain ⟨η, hηfin, hηG⟩ := positive_definite_to_finite_measure G hG_cont hG_pd
@@ -934,7 +934,7 @@ private lemma spatial_measures_pd_real {d n : ℕ} (F : ℝ → (Fin d → ℝ) 
                 ring
       _ = (∑ r : Fin n, ∑ s : Fin n, ((wminus r s : ℝ) : ℂ) * F (ts r + ts s) a) +
             ∑ r : Fin n, ∑ s : Fin n, ((x r * x s : ℝ) : ℂ) * F (ts r + ts s) a := by
-                simp [add_mul, Finset.sum_add_distrib]
+                simp [Finset.sum_add_distrib]
       _ = (∑ r : Fin n, ∑ s : Fin n, ((wminus r s : ℝ) : ℂ) * F (ts r + ts s) a) + G a := by
                 rfl
   have hμ_eq : μPlus = μMinus + η :=
@@ -1236,7 +1236,7 @@ private noncomputable def gridVec {d : ℕ} (n : ℕ) (q : Fin d → ℝ) : Fin 
 private lemma measurable_gridVec {d : ℕ} (n : ℕ) : Measurable (gridVec (d := d) n) := by
   refine measurable_pi_lambda _ ?_
   intro i
-  simpa [gridVec] using
+  simpa [gridVec, Function.comp_def, Pi.mul_def] using
     (Int.measurable_floor.comp ((measurable_pi_apply i).mul measurable_const))
 
 private def gridCube {d : ℕ} (n : ℕ) (v : Fin d → ℤ) : Set (Fin d → ℝ) :=
@@ -1412,10 +1412,10 @@ private lemma iUnion_codedGridCube_univ {d : ℕ} (n : ℕ) :
 
 private lemma pairwise_disjoint_codedGridCube {d : ℕ} (n : ℕ) :
     Pairwise (Function.onFun Disjoint (codedGridCube (d := d) n)) := by
-  simpa [codedGridCube] using
-    (Encodable.iUnion_decode₂_disjoint_on
+  exact
+    Encodable.iUnion_decode₂_disjoint_on
       (f := fun v : Fin d → ℤ => gridCube (d := d) n v)
-      (pairwise_disjoint_gridCube (d := d) n))
+      (pairwise_disjoint_gridCube (d := d) n)
 
 private noncomputable def jointApproxMeasure {d : ℕ} (n : ℕ)
     (σ : {B : Set (Fin d → ℝ) // MeasurableSet B} → Measure ℝ) :
@@ -1636,7 +1636,7 @@ private lemma normalize_le_prod {d : ℕ}
   change (↑(μ.mass⁻¹) : ENNReal) * (((μ : FiniteMeasure (ℝ × (Fin d → ℝ))) :
     Measure (ℝ × (Fin d → ℝ))) A) ≤
       (((μ : FiniteMeasure (ℝ × (Fin d → ℝ))) : Measure (ℝ × (Fin d → ℝ))) A)
-  exact mul_le_of_le_one_left (zero_le _)
+  exact mul_le_of_le_one_left (zero_le)
     (ENNReal.coe_le_coe.mpr (inv_le_one_of_one_le₀ hm))
 
 private lemma integral_gridStep_char_eq_tsum {d : ℕ}
@@ -1706,7 +1706,7 @@ private noncomputable def laplaceCharBCF {d : ℕ} (t : ℝ) (ht : 0 ≤ t) (a :
       · apply Continuous.cexp
         apply Continuous.mul continuous_const
         apply Complex.continuous_ofReal.comp
-        apply continuous_finset_sum _
+        apply continuous_finsetSum _
           (fun i _ =>
             (continuous_apply i |>.comp continuous_snd).mul
               continuous_const)⟩
@@ -1870,7 +1870,7 @@ theorem joint_measure_from_temporal_slices {d : ℕ}
         have hempty_univ : (σ ⟨∅, MeasurableSet.empty⟩) Set.univ = 0 := by
           simpa using hσmass0 ⟨∅, MeasurableSet.empty⟩
         have hzero : (σ ⟨∅, MeasurableSet.empty⟩) (Set.Ioi K) = 0 := by
-          refine le_antisymm ?_ (zero_le _)
+          refine le_antisymm ?_ (zero_le)
           have hmono :
               (σ ⟨∅, MeasurableSet.empty⟩) (Set.Ioi K) ≤ (σ ⟨∅, MeasurableSet.empty⟩) Set.univ :=
             measure_mono (by intro x hx; simp)
@@ -2035,9 +2035,9 @@ theorem joint_measure_from_temporal_slices {d : ℕ}
       intro hM0
       apply hmass0
       have hmass_enn : ((Mnn : NNReal) : ENNReal) = ν0 Set.univ := by
-        dsimp [Mnn, fμn]
+        change (((fμn 0).mass : NNReal) : ENNReal) = ν0 Set.univ
         rw [FiniteMeasure.ennreal_mass]
-        simpa [μn] using jointApproxMeasure_univ (d := d) 0 σ ν0 hσmass0
+        simpa [μn, fμn] using jointApproxMeasure_univ (d := d) 0 σ ν0 hσmass0
       simpa [hM0] using hmass_enn.symm
     have hMnn_pos : 0 < (Mnn : ℝ) := by
       exact_mod_cast (pos_iff_ne_zero.2 hMnn_ne)
@@ -2125,7 +2125,7 @@ theorem joint_measure_from_temporal_slices {d : ℕ}
       apply le_antisymm
       · refine le_trans hle ?_
         simp [hπn_zero]
-      · exact zero_le _
+      · exact zero_le
     have hsupp_μ : μ (((Set.Iio 0).prod Set.univ) : Set Ω) = 0 := by
       dsimp [μ]
       change ((Mnn : ENNReal) * (((π0 : ProbabilityMeasure Ω) : Measure Ω)
@@ -2257,7 +2257,7 @@ theorem joint_measure_from_temporal_slices {d : ℕ}
           apply Continuous.cexp
           apply Continuous.mul continuous_const
           exact Complex.continuous_ofReal.comp <|
-            continuous_finset_sum _ (fun i _ => (continuous_apply i).mul continuous_const)
+            continuous_finsetSum _ (fun i _ => (continuous_apply i).mul continuous_const)
         exact hcont.continuousAt.tendsto.comp
           ((tendsto_gridStep (d := d) q).comp (StrictMono.tendsto_atTop hφmono))
     have hμn_repr' :

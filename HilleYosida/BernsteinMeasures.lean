@@ -276,7 +276,7 @@ lemma cm_rescaled_Iio_zero (f : ℝ → ℝ) (n : ℕ) (hn : 2 ≤ n) :
     linarith [div_pos this h]
   exact le_antisymm
     (le_trans (measure_mono h_sub) (le_of_eq (cm_measure_compl_Ioi f n)))
-    (zero_le _)
+    (zero_le)
 
 /-- Pushforward preserves total mass. -/
 lemma cm_rescaled_mass_eq (f : ℝ → ℝ) (n : ℕ) :
@@ -313,8 +313,13 @@ private lemma cm_density_ibp_identity (f : ℝ → ℝ) (hcm : IsCompletelyMonot
     have hda := (hcm.1.differentiableOn_iteratedDerivWithin
       (nat_lt_coe_top (m + 1))
       (uniqueDiffOn_Ici 0)).hasDerivAt hmem
-    change HasDerivAt g (g' t) t; convert hda using 1; change g' t = deriv g t
-    simp only [g, g']
+    -- `convert … using 1` now emits an instance-equality side goal
+    -- (`Real.instAddCommGroup = Real.normedAddCommGroup.toAddCommGroup`) rather
+    -- than closing it by defeq, so the following `change` hit the wrong goal.
+    -- `congr_deriv` states the derivative equality directly.
+    refine hda.congr_deriv ?_
+    symm
+    simp only [g']
     rw [show m + 2 = (m + 1) + 1 from by omega, iteratedDerivWithin_succ,
       derivWithin_of_mem_nhds hmem]
   have huIcc : Set.uIcc (0 : ℝ) T = Set.Icc 0 T := Set.uIcc_of_le (le_of_lt hT)

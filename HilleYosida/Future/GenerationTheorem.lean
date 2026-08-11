@@ -80,7 +80,7 @@ def DenseLinearOperator.IsDissipative (A : DenseLinearOperator X) : Prop :=
   ∀ (lambda : ℝ), 0 < lambda → ∀ (x : A.domain),
     lambda * ‖(x : X)‖ ≤ ‖lambda • (x : X) - A.op x‖
 
-/-- **Hille-Yosida generation theorem** (contraction case, converse direction).
+/- **Hille-Yosida generation theorem** (contraction case, converse direction).
 
 A densely defined, dissipative operator `A` with `rg(λ₀ - A) = X`
 for some `λ₀ > 0` generates a contraction semigroup.

@@ -40,8 +40,7 @@ private noncomputable def expNegToUnitInterval (p : ℝ) : Set.Icc (0 : ℝ) 1 :
 private lemma continuous_expNegToUnitInterval : Continuous expNegToUnitInterval := by
   have h : Continuous fun p : ℝ => Real.exp (-max p 0) := by
     fun_prop
-  simpa [expNegToUnitInterval] using
-    h.subtype_mk (fun p => by
+  exact h.subtype_mk (fun p => by
       constructor
       · positivity
       · have hmax : 0 ≤ max p 0 := le_max_right _ _
@@ -103,7 +102,7 @@ private lemma poly_integrable_unitInterval
   have hbcf : Integrable (⇑(BoundedContinuousFunction.mkOfCompact f)) μ :=
     BoundedContinuousFunction.integrable (μ := μ)
       ((ContinuousMap.equivBoundedOfCompact (Set.Icc (0 : ℝ) 1) ℝ) f)
-  simpa [f, Polynomial.toContinuousMapOn] using hbcf
+  exact hbcf
 
 private lemma poly_integral_eq_of_moments_eq
     (μ ν : Measure (Set.Icc (0 : ℝ) 1)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
@@ -172,7 +171,8 @@ private lemma restrict_eq_self_of_support_nonneg
     μ.restrict (Set.Ici 0) = μ := by
   apply Measure.restrict_eq_self_of_ae_mem
   rw [ae_iff]
-  simpa [Set.compl_Ici] using hsupp
+  simp only [Set.mem_Ici, not_le]
+  exact hsupp
 
 private lemma laplacePushforwardUnit_eq_map_onIci
     (μ : Measure ℝ) [IsFiniteMeasure μ] (hsupp : μ (Set.Iio 0) = 0) :
@@ -195,7 +195,8 @@ private lemma laplacePushforwardUnit_eq_map_onIci
     _ = Measure.map expNegOnIci (μ.comap (fun x : Set.Ici (0 : ℝ) => (x : ℝ))) := by
       congr 1
       ext x
-      simp [Function.comp, expNegOnIci, expNegToUnitInterval]
+      have hx : (0 : ℝ) ≤ (x : ℝ) := x.2
+      simp [expNegOnIci, expNegToUnitInterval, max_eq_left hx]
 
 private lemma unitInterval_measure_unique_of_moments_eq
     (μ ν : Measure (Set.Icc (0 : ℝ) 1)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
@@ -224,7 +225,15 @@ private lemma unitInterval_measure_unique_of_moments_eq
   have hnorm' :
       ‖gp - g‖ < ε / (2 * M) := by
     rw [← hg_eq]
-    simpa [gp, f] using hp
+    -- `simpa`'s closing step no longer bridges the `mkOfCompact` coercion;
+    -- spell the norm rewrite out first.
+    have hp' : ‖BoundedContinuousFunction.mkOfCompact
+        (p.toContinuousMapOn (Set.Icc (0 : ℝ) 1)) -
+        BoundedContinuousFunction.mkOfCompact f‖ < ε / (2 * M) := by
+      rw [← BoundedContinuousFunction.mkOfCompact_sub,
+        BoundedContinuousFunction.norm_mkOfCompact]
+      exact hp
+    simpa [gp, f] using hp'
   have hnorm :
       ‖g - gp‖ < ε / (2 * M) := by
     simpa [norm_sub_rev] using hnorm'
@@ -321,7 +330,8 @@ private lemma laplace_kernel_integrable
   · exact (Real.continuous_exp.comp (continuous_const.mul continuous_id').neg).aestronglyMeasurable
   · have h_nonneg_ae : ∀ᵐ p ∂μ, 0 ≤ p := by
       refine ae_iff.2 ?_
-      simpa [not_le] using hμsupp
+      simp only [not_le]
+      exact hμsupp
     filter_upwards [h_nonneg_ae] with p hp
     have hle : Real.exp (-(t * p)) ≤ 1 := by
       apply (Real.exp_le_one_iff).2
