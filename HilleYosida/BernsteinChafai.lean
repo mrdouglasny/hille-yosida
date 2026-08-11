@@ -67,7 +67,7 @@ private lemma chafai_kernel_density_eq (f : ℝ → ℝ) (_hcm : IsCompletelyMon
   have hvanish : ∀ t ∈ Set.Ioi 0 \ Set.Ioi x,
       bernstein_kernel n x (((n : ℝ) - 1) / t) * cm_density f n t = 0 := by
     intro t ht
-    simp only [Set.mem_diff, Set.mem_Ioi, not_lt] at ht
+    simp only [Set.mem_sdiff, Set.mem_Ioi, not_lt] at ht
     simp only [bernstein_kernel, hn1, ite_false]
     have hcast : (↑(n - 1) : ℝ) = ↑n - 1 := by
       rw [Nat.cast_sub (by omega : 1 ≤ n)]; simp
@@ -75,7 +75,7 @@ private lemma chafai_kernel_density_eq (f : ℝ → ℝ) (_hcm : IsCompletelyMon
       rw [hcast]; field_simp [hne, ne_of_gt ht.1]
     rw [this, max_eq_right (by rw [sub_nonpos, le_div_iff₀ ht.1]; linarith)]
     rw [zero_pow (by omega : n - 1 ≠ 0), zero_mul]
-  rw [setIntegral_eq_of_subset_of_forall_diff_eq_zero
+  rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
     measurableSet_Ioi hsubset hvanish]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro t ht; simp only [Set.mem_Ioi] at ht
@@ -127,8 +127,8 @@ private lemma ibp_finite_interval (f : ℝ → ℝ) (hcm : IsCompletelyMonotone 
       HasDerivWithinAt u (u' t) (Ioi t) t := by
     intro t _; apply HasDerivAt.hasDerivWithinAt
     change HasDerivAt (fun t => c * (t - x) ^ k) (c * (↑k * (t - x) ^ (k - 1))) t
-    convert ((hasDerivAt_pow k (t - x)).comp t
-      ((hasDerivAt_id t).sub_const x)).const_mul c using 1; ring
+    exact (((hasDerivAt_pow k (t - x)).comp t
+      ((hasDerivAt_id t).sub_const x)).const_mul c).congr_deriv (by ring)
   have hg_deriv : ∀ t ∈ Ioo (min x T) (max x T),
       HasDerivWithinAt g (g' t) (Ioi t) t := by
     intro t ht
@@ -259,7 +259,7 @@ private lemma boundary_term_decay (f : ℝ → ℝ) (hcm : IsCompletelyMonotone 
         Tendsto (fun T : ℝ => ∫ t in Set.Ioi (T / 2), cm_density f k t) atTop (nhds 0) := by
       have hhalf_map : Tendsto (fun T : ℝ => (1 / 2 : ℝ) * T) atTop atTop :=
         (Filter.tendsto_const_mul_atTop_of_pos (show (0 : ℝ) < 1 / 2 by positivity)).2 tendsto_id
-      simpa [div_eq_mul_inv, mul_comm] using htail.comp hhalf_map
+      simpa [Function.comp_def, div_eq_mul_inv, mul_comm] using htail.comp hhalf_map
     have hupper :
         ∀ᶠ T in atTop,
           (T - x) ^ k * h T ≤
@@ -320,7 +320,7 @@ private lemma boundary_term_decay (f : ℝ → ℝ) (hcm : IsCompletelyMonotone 
         have hconst_int :
             IntervalIntegrable (fun _ : ℝ =>
               (1 / ↑((k - 1).factorial)) * (T / 2) ^ (k - 1) * h T) volume (T / 2) T :=
-          intervalIntegral.intervalIntegrable_const
+          intervalIntegrable_const
         have hIcc_subset : Set.Icc (T / 2) T ⊆ Set.Ici 0 := by
           intro t ht
           exact le_trans hhalf_nonneg ht.1
@@ -627,7 +627,7 @@ private lemma normalize_le (μ : FiniteMeasure ℝ) (hμ : μ ≠ 0)
     (↑μ.normalize : Measure ℝ) A ≤ (↑μ : Measure ℝ) A := by
   rw [FiniteMeasure.toMeasure_normalize_eq_of_nonzero μ hμ, Measure.smul_apply]
   change (↑(μ.mass⁻¹) : ENNReal) * (↑μ : Measure ℝ) A ≤ (↑μ : Measure ℝ) A
-  exact mul_le_of_le_one_left (zero_le _)
+  exact mul_le_of_le_one_left (zero_le)
     (ENNReal.coe_le_coe.mpr (inv_le_one_of_one_le₀ hm))
 
 -- Helper: compact → seq compact for ProbabilityMeasure ℝ
@@ -729,7 +729,7 @@ lemma finite_measure_subseq_limit
         change (σ n + Measure.dirac (-1) : Measure ℝ) (Set.Iio (-1)) = 0
         rw [Measure.add_apply]
         have hσ : σ n (Set.Iio (-1)) = 0 := by
-          apply le_antisymm _ (zero_le _)
+          apply le_antisymm _ (zero_le)
           calc
             σ n (Set.Iio (-1)) ≤ σ n (Set.Iio 0) := by
               refine measure_mono ?_
@@ -789,9 +789,9 @@ lemma finite_measure_subseq_limit
   let Φ : ℕ → ℕ := φ₁ ∘ φ₂
   have hΦ : StrictMono Φ := StrictMono.comp hφ₁ hφ₂
   have h_tendsto_π_Φ : Tendsto (fun k => π (Φ k)) atTop (nhds π₀) := by
-    simpa [Φ, Function.comp] using h_tendsto_π.comp (StrictMono.tendsto_atTop hφ₂)
+    simpa [Φ, Function.comp_def] using h_tendsto_π.comp (StrictMono.tendsto_atTop hφ₂)
   have hm_tendsto_Φ : Tendsto (fun k => ((ν (Φ k)).mass : ℝ)) atTop (nhds M) := by
-    simpa [m, Φ, Function.comp] using hm_tendsto
+    simpa [m, Φ, Function.comp_def] using hm_tendsto
   have hM_nonneg : 0 ≤ M := le_trans zero_le_one hM_mem.1
   let Mnn : NNReal := ⟨M, hM_nonneg⟩
   let ν₀ : FiniteMeasure ℝ := Mnn • π₀.toFiniteMeasure
@@ -1074,7 +1074,7 @@ lemma finite_measure_subseq_limit
     rw [← ENNReal.ofReal_toReal htop]
     refine le_trans (ENNReal.ofReal_le_ofReal hlimit) ?_
     rw [ENNReal.ofReal_max, ENNReal.ofReal_zero]
-    exact max_le_iff.mpr ⟨le_rfl, zero_le _⟩
+    exact max_le_iff.mpr ⟨le_rfl, zero_le⟩
   · intro g
     let gχ : BoundedContinuousFunction ℝ ℝ := g * χ
     have hσ_eq : ∀ k,

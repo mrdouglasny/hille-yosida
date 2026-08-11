@@ -160,7 +160,7 @@ theorem semigroupGroupBochnerExtension (d : ℕ)
       (bound := fun _ => 1)
       (fun x => (Continuous.aestronglyMeasurable (by fun_prop)))
       (fun x => ae_of_all μ (fun p => by
-        dsimp; rw [norm_mul, norm_exp_I, norm_exp_I, mul_one]))
+        rw [norm_mul, norm_exp_I, norm_exp_I, mul_one]))
       (integrable_const 1)
       (ae_of_all μ (fun p => by fun_prop))
   · -- G is PD on ℝ: ∑ c̄ᵢcⱼ G(tⱼ-tᵢ, aⱼ-aᵢ) = ∫ |∑ⱼ cⱼ exp(itⱼp+i⟨aⱼ,q⟩)|² dμ ≥ 0

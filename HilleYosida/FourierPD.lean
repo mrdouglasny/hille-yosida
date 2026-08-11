@@ -43,10 +43,10 @@ theorem pd_quadratic_form_of_measure
   have hpull : q = ∫ ξ, ∑ i, ∑ j,
       star (c i) * c j * (star (χ i ξ) * χ j ξ) ∂μ := by
     symm
-    rw [integral_finset_sum _ (fun i _ =>
-      integrable_finset_sum _ (fun j _ => (hχ_int i j).const_mul _))]
+    rw [integral_finsetSum _ (fun i _ =>
+      integrable_finsetSum _ (fun j _ => (hχ_int i j).const_mul _))]
     congr 1; ext i
-    rw [integral_finset_sum _ (fun j _ => (hχ_int i j).const_mul _)]
+    rw [integral_finsetSum _ (fun j _ => (hχ_int i j).const_mul _)]
     congr 1; ext j
     exact integral_const_mul _ _
   -- Step 2: Pointwise, the double sum equals normSq(∑ cⱼ χⱼ)

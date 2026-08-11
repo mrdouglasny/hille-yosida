@@ -77,7 +77,7 @@ private lemma temporalSliceMeasure_support {d : ℕ}
     (le_trans
       (measure_mono (Set.prod_mono_right (Set.subset_univ E)))
       (le_of_eq hsupp))
-    (zero_le _)
+    (zero_le)
 
 /-- Fourier uniqueness for the weighted spatial measures. -/
 private lemma weightedSpatial_eq_of_laplaceFourier_eq {d : ℕ}
@@ -140,7 +140,7 @@ private lemma weightedSpatial_eq_of_laplaceFourier_eq {d : ℕ}
       ((Complex.continuous_exp.comp
         (Continuous.mul continuous_const
           (continuous_ofReal.comp
-            (continuous_finset_sum _ fun i _ =>
+            (continuous_finsetSum _ fun i _ =>
               (continuous_apply i).mul
                 continuous_const)))).aestronglyMeasurable)
     simp only [weightedSpatialMeasure] at lhs ⊢
@@ -219,7 +219,7 @@ private lemma temporalSlice_laplace_eq {d : ℕ}
         ∀ n, ∀ᵐ p ∂ν, ‖Real.exp (-(seq n * p))‖ ≤ 1 := by
       intro ν hνs n
       have hae : ∀ᵐ p ∂ν, 0 ≤ p := by
-        rw [ae_iff]; simpa [not_le] using hνs
+        rw [ae_iff]; simp only [not_le]; exact hνs
       filter_upwards [hae] with p hp
       rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _),
           Real.exp_le_one_iff]

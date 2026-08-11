@@ -1003,7 +1003,10 @@ private lemma continuous_iciConstExtend (f : ℝ → ℝ) (hcont : ContinuousOn 
     rw [show ({x : ℝ | ¬ x < 0} : Set ℝ) = Set.Ici 0 by ext x; simp [not_lt]]
     rw [closure_Ici]
     simpa
-  simpa [iciConstExtend] using
+  -- Equation lemmas are now generated at full arity, so `simp [iciConstExtend]`
+  -- cannot unfold the unapplied `iciConstExtend f`; state the goal unfolded.
+  change Continuous (fun t : ℝ => if t < 0 then f 0 else f t)
+  simpa using
     (ContinuousOn.if (s := Set.univ) (p := fun x : ℝ => x < 0)
       hfront continuousOn_const hright)
 
@@ -1046,7 +1049,8 @@ private lemma mollifyGlobal_smooth (f : ℝ → ℝ) (hcont : ContinuousOn f (Ic
     (ε : ℝ) (m : Mollifier ε) :
     ContDiff ℝ (↑(⊤ : ℕ∞)) (mollifyGlobal f ε m) := by
   have hkernel : ContDiff ℝ (↑(⊤ : ℕ∞)) (mollifyKernel m) := by
-    simpa [mollifyKernel, Function.comp] using m.smooth.comp contDiff_neg
+    change ContDiff ℝ (↑(⊤ : ℕ∞)) (fun s : ℝ => m.func (-s))
+    exact m.smooth.comp contDiff_neg
   simpa [mollifyGlobal, mollifyKernel] using
     (hasCompactSupport_mollifyKernel m).contDiff_convolution_right (n := ⊤)
       (ContinuousLinearMap.mul ℝ ℝ) (continuous_iciConstExtend f hcont).locallyIntegrable hkernel
@@ -1130,7 +1134,7 @@ lemma mollify_alternating_diff (f : ℝ → ℝ) (hcont : ContinuousOn f (Ici 0)
     rw [h2]; exact mul_nonneg h1 (m.nonneg s)
   rw [iterForwardDiff_eq_sum]; simp only [mollify]
   simp_rw [← intervalIntegral.integral_const_mul]
-  rw [← intervalIntegral.integral_finset_sum]
+  rw [← intervalIntegral.integral_finsetSum]
   · congr 1; ext s
     simp_rw [show ∀ (k : ℕ), (-1 : ℝ) ^ (n - k) * (↑(n.choose k) : ℝ) *
       (f (t + ↑k * h + s) * m.func s) =
